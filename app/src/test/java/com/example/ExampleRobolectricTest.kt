@@ -29,12 +29,12 @@ class ExampleRobolectricTest {
 
   @Test
   fun `verify chat message creation`() {
-    val message = ChatMessage(
+    val message = MessageChat(
         text = "Test prompt to Gemini",
-        isFromUser = true
+        isUser = true
     )
     assertEquals("Test prompt to Gemini", message.text)
-    org.junit.Assert.assertTrue(message.isFromUser)
+    org.junit.Assert.assertTrue(message.isUser)
     org.junit.Assert.assertFalse(message.isError)
   }
 }

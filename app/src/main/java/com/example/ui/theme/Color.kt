@@ -2,32 +2,34 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// OBIN’SS IA Signature Palette
-val ObinssDeepBlack = Color(0xFF08080A)
-val ObinssSurface = Color(0xFF101015)
-val ObinssSurfaceVariant = Color(0xFF181820)
-val ObinssCardBg = Color(0xFF1E1E28)
-val ObinssCardHover = Color(0xFF262634)
+// Palette OBIN’SS IA 1.1 — graphite profond, rouge signature et accents platine.
+val ObinssDeepBlack = Color(0xFF090B12)
+val ObinssSurface = Color(0xFF111522)
+val ObinssSurfaceVariant = Color(0xFF1A2131)
+val ObinssCardBg = Color(0xFF20293A)
+val ObinssCardHover = Color(0xFF2A3549)
 
-val ObinssRed = Color(0xFFE50914)
-val ObinssRedLight = Color(0xFFFF3B53)
-val ObinssRedGlow = Color(0x33FF2A4B)
-val ObinssRedSubtleBorder = Color(0x44E50914)
+val ObinssRed = Color(0xFFE11D3F)
+val ObinssRedLight = Color(0xFFFF4967)
+val ObinssRedGlow = Color(0x33FF4967)
+val ObinssRedSubtleBorder = Color(0x55E11D3F)
 
-val ObinssGold = Color(0xFFE5A93C)
-val ObinssBronze = Color(0xFFC87D32)
+// Alias conservé pour éviter de casser les écrans existants.
+// L’ancien accent doré est remplacé par un platine plus sobre.
+val ObinssGold = Color(0xFFD7DFEA)
+val ObinssBronze = Color(0xFFAAB6C7)
 
-val ObinssTextPrimary = Color(0xFFF8FAFC)
-val ObinssTextSecondary = Color(0xFF94A3B8)
-val ObinssTextMuted = Color(0xFF64748B)
+val ObinssTextPrimary = Color(0xFFF7F8FC)
+val ObinssTextSecondary = Color(0xFFA6B0C2)
+val ObinssTextMuted = Color(0xFF778399)
 
-val ObinssSuccess = Color(0xFF10B981)
-val ObinssWarning = Color(0xFFF59E0B)
-val ObinssInfo = Color(0xFF3B82F6)
+val ObinssSuccess = Color(0xFF22C58B)
+val ObinssWarning = Color(0xFFF5B84B)
+val ObinssInfo = Color(0xFF65A9FF)
 
-// Light Theme variants for toggle
-val ObinssLightBg = Color(0xFFF8FAFC)
+// Variante claire cohérente avec la nouvelle identité.
+val ObinssLightBg = Color(0xFFF4F6FA)
 val ObinssLightSurface = Color(0xFFFFFFFF)
-val ObinssLightCard = Color(0xFFF1F5F9)
-val ObinssLightTextPrimary = Color(0xFF0F172A)
-val ObinssLightTextSecondary = Color(0xFF475569)
+val ObinssLightCard = Color(0xFFE9EDF4)
+val ObinssLightTextPrimary = Color(0xFF151B29)
+val ObinssLightTextSecondary = Color(0xFF526078)

@@ -1,0 +1,109 @@
+name: OBIN'SS IA - Qualité, design et APK
+
+on:
+  push:
+    branches:
+      - "improve/**"
+      - "build/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: obinssia-android-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-build:
+    name: Vérifier et construire OBIN'SS IA
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+
+      - name: Installer Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Préparer la configuration Gemini (facultative pour compiler)
+        id: gemini
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          umask 077
+          if [[ -n "$GEMINI_API_KEY" ]]; then
+            printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+            echo "status=IA-configuree" >> "$GITHUB_OUTPUT"
+            echo "Clé Gemini détectée ; valeur masquée."
+          else
+            printf 'GEMINI_API_KEY=MY_GEMINI_API_KEY\n' > .env
+            echo "status=IA-non-configuree" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret GEMINI_API_KEY absent : l’APK sera compilé pour vérifier le design et les fonctions locales, mais les réponses Gemini resteront indisponibles."
+          fi
+
+      - name: Accepter les licences Android
+        run: yes | sdkmanager --licenses
+
+      - name: Préparer la signature Debug
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Construire l'APK Debug
+        run: gradle assembleDebug
+
+      - name: Vérifier la présence de l'APK
+        run: |
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH"
+
+      - name: Publier l'APK téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: OBINSS-IA-v1.1.0-${{ steps.gemini.outputs.status }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Vérifier les tests unitaires (avec reprise sur erreur réseau)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Tentative de tests $attempt/3"
+            if gradle --no-configuration-cache testDebugUnitTest; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Échec temporaire possible du dépôt Maven ; nouvelle tentative dans $((attempt * 20)) secondes."
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "Les tests unitaires ont échoué après trois tentatives."
+          exit 1
