@@ -75,5 +75,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Vérifier les tests unitaires
-        run: gradle testDebugUnitTest
+      - name: Vérifier les tests unitaires (avec reprise sur erreur réseau)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            echo "Tentative de tests $attempt/3"
+            if gradle --no-configuration-cache testDebugUnitTest; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Échec temporaire possible du dépôt Maven ; nouvelle tentative dans $((attempt * 20)) secondes."
+              sleep $((attempt * 20))
+            fi
+          done
+          echo "Les tests unitaires ont échoué après trois tentatives."
+          exit 1
