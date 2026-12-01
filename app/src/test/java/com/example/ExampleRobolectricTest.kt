@@ -10,7 +10,7 @@ import org.robolectric.annotation.Config
 import com.example.obinssia.data.model.MessageEntity
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [35])
 class ExampleRobolectricTest {
 
   @Test
