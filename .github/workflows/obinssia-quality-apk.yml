@@ -1,4 +1,4 @@
-name: OBIN'SS IA - Qualité et APK
+name: OBIN'SS IA - Qualité, design et APK
 
 on:
   push:
@@ -83,7 +83,7 @@ jobs:
       - name: Publier l'APK téléchargeable
         uses: actions/upload-artifact@v4
         with:
-          name: OBINSS-IA-Android-Diagnostic
+          name: OBINSS-IA-v1.1.0-${{ steps.gemini.outputs.status }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
