@@ -109,7 +109,7 @@ class GeminiApiClient {
             .post(requestJson.toString().toRequestBody(jsonMediaType))
             .build()
 
-        client.newCall(request).execute().use { response ->
+        return client.newCall(request).execute().use { response ->
             val responseBody = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 throw GeminiApiException(response.code)
