@@ -30,11 +30,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -64,7 +62,6 @@ import com.example.ui.theme.ObinssGold
 import com.example.ui.theme.ObinssRed
 import com.example.ui.theme.ObinssRedLight
 import com.example.ui.theme.ObinssRedSubtleBorder
-import com.example.ui.theme.ObinssTextMuted
 import com.example.ui.theme.ObinssTextSecondary
 import kotlinx.coroutines.launch
 
@@ -277,72 +274,13 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Google Sign In
-                OutlinedButton(
-                    onClick = {
-                        scope.launch {
-                            val user = repository.loginWithGoogle(
-                                email = "user.google@gmail.com",
-                                name = "Utilisateur Google"
-                            )
-                            Toast.makeText(context, "Connecté avec Google : ${user.name}", Toast.LENGTH_SHORT).show()
-                            onLoginSuccess()
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("login_google_btn"),
-                    shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                ) {
-                    Text("G", color = Color(0xFF4285F4), fontWeight = FontWeight.Black, fontSize = 18.sp)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text("Continuer avec Google", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Fast demo logins for tester convenience
-                Text("Accès rapide pour test :", fontSize = 11.sp, color = ObinssTextMuted)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF222634))
-                            .clickable {
-                                performLogin("yvesmartial021@gmail.com", "admin123")
-                            }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Admin Yves (PRO)", color = ObinssGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF222634))
-                            .clickable {
-                                performLogin("marie.kone@example.ci", "user123")
-                            }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("Marie Koné (FREE)", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Text(
+                    text = "La connexion Google n'est pas encore configurée. Utilisez votre adresse e-mail et votre mot de passe.",
+                    color = ObinssTextSecondary,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
