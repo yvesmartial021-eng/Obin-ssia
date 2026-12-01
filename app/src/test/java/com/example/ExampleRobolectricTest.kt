@@ -7,6 +7,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import com.example.obinssia.data.model.MessageEntity
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -29,12 +30,12 @@ class ExampleRobolectricTest {
 
   @Test
   fun `verify chat message creation`() {
-    val message = ChatMessage(
-        text = "Test prompt to Gemini",
-        isFromUser = true
+    val message = MessageEntity(
+        conversationId = "test_conversation",
+        role = "user",
+        content = "Test prompt to Gemini"
     )
-    assertEquals("Test prompt to Gemini", message.text)
-    org.junit.Assert.assertTrue(message.isFromUser)
-    org.junit.Assert.assertFalse(message.isError)
+    assertEquals("Test prompt to Gemini", message.content)
+    assertEquals("user", message.role)
   }
 }
