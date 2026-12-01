@@ -356,7 +356,7 @@ class ObinssRepository(private val context: Context) {
             return Result.failure(Exception("Format d'e-mail invalide."))
         }
         if (password.length < 8) {
-            return Result.failure(Exception("Le mot de passe doit contenir au moins 4 caractères."))
+            return Result.failure(Exception("Le mot de passe doit contenir au moins 8 caractères."))
         }
 
         val existing = userDao.getUserByEmail(trimmedEmail)
@@ -462,72 +462,6 @@ class ObinssRepository(private val context: Context) {
         setLoggedInUser(user.id)
         syncUserProfile(user)
         return Result.success(user)
-    }
-
-    suspend fun loginWithGoogle(email: String, name: String): UserEntity {
-        val trimmedEmail = email.trim().lowercase()
-        val existing = userDao.getUserByEmail(trimmedEmail)
-        if (existing != null) {
-            setLoggedInUser(existing.id)
-            syncUserProfile(existing)
-            return existing
-        }
-
-        val newId = "user_g_" + UUID.randomUUID().toString().take(8)
-        val role = if (trimmedEmail == ADMIN_EMAIL) "ADMIN" else "USER"
-        val newUser = UserEntity(
-            id = newId,
-            name = name.ifBlank { "Utilisateur Google" },
-            email = trimmedEmail,
-            passwordHash = "",
-            avatarUrl = "",
-            createdAt = System.currentTimeMillis(),
-            language = "fr",
-            isDarkMode = true,
-            plan = "FREE",
-            role = role,
-            selectedFirstGoal = "Découvrir OBIN’SS IA",
-            isBlocked = false
-        )
-        userDao.insertUser(newUser)
-
-        val today = getTodayDateString()
-        usageDao.insertOrUpdateUsage(
-            UserUsageEntity(
-                userId = newId,
-                dailyMessagesCount = 0,
-                monthlyMessagesCount = 0,
-                filesAnalyzedCount = 0,
-                toolsUsedCount = 0,
-                lastActiveDate = today
-            )
-        )
-
-        // Seed welcome conversation
-        val convId = UUID.randomUUID().toString()
-        conversationDao.insertConversation(
-            ConversationEntity(
-                id = convId,
-                userId = newId,
-                title = "Bienvenue $name",
-                mode = AiMode.RAPIDE.id,
-                createdAt = System.currentTimeMillis(),
-                updatedAt = System.currentTimeMillis(),
-                isPinned = true
-            )
-        )
-        messageDao.insertMessage(
-            MessageEntity(
-                conversationId = convId,
-                role = "assistant",
-                content = "Bonjour **$name** ! 👋\nVotre compte Google a été connecté avec succès à **OBIN’SS IA**.",
-                timestamp = System.currentTimeMillis()
-            )
-        )
-
-        setLoggedInUser(newId)
-        syncUserProfile(newUser)
-        return newUser
     }
 
     fun logout() {
