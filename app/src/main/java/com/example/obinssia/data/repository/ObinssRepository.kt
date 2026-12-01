@@ -275,7 +275,7 @@ class ObinssRepository(private val context: Context) {
                     role = "assistant",
                     content = "### Bienvenue sur 𝐎𝐁𝐈𝐍’𝐒𝐒 IA 🚀\n\n*Votre intelligence. Votre assistant. Votre avenir.*\n\nJe suis votre assistant IA polyvalent, conçu pour propulser vos études, créations de contenu, entreprises et projets de code.\n\nVous pouvez :\n- ⚡ Poser une question en langage naturel\n- 🔄 Basculer entre les modes (Rapide, Expert, Étude, Code, Créateur, Business)\n- 📎 Importer un document PDF ou texte pour analyse\n- 🎙️ Activer la voix pour dicter ou écouter les réponses.",
                     timestamp = System.currentTimeMillis() - 3600000,
-                    modelUsed = "gemini-3.5-flash"
+                    modelUsed = "gemini-3.8-flash"
                 )
             )
 
@@ -869,7 +869,7 @@ class ObinssRepository(private val context: Context) {
             role = "assistant",
             content = aiResponse,
             timestamp = System.currentTimeMillis(),
-            modelUsed = "gemini-3.5-flash"
+            modelUsed = "gemini-3.8-flash"
         )
         messageDao.insertMessage(assistantMessage)
 
