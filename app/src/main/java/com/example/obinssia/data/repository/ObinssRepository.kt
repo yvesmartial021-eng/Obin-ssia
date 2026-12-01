@@ -39,6 +39,11 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import android.util.Base64
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -350,7 +355,7 @@ class ObinssRepository(private val context: Context) {
         if (!trimmedEmail.contains("@") || !trimmedEmail.contains(".")) {
             return Result.failure(Exception("Format d'e-mail invalide."))
         }
-        if (password.length < 4) {
+        if (password.length < 8) {
             return Result.failure(Exception("Le mot de passe doit contenir au moins 4 caractères."))
         }
 
@@ -360,12 +365,12 @@ class ObinssRepository(private val context: Context) {
         }
 
         val newId = "user_" + UUID.randomUUID().toString().take(8)
-        val role = if (trimmedEmail == ADMIN_EMAIL) "ADMIN" else "USER"
+        val role = "USER"
         val newUser = UserEntity(
             id = newId,
             name = trimmedName,
             email = trimmedEmail,
-            passwordHash = password,
+            passwordHash = hashPassword(password),
             avatarUrl = "",
             createdAt = System.currentTimeMillis(),
             language = "fr",
@@ -437,8 +442,21 @@ class ObinssRepository(private val context: Context) {
             return Result.failure(Exception("Ce compte a été suspendu. Veuillez contacter le support."))
         }
 
-        if (user.passwordHash.isNotEmpty() && user.passwordHash != password) {
+        if (user.passwordHash.isBlank()) {
+            return Result.failure(Exception("Ce compte utilise une méthode de connexion externe qui n'est pas configurée sur cet appareil."))
+        }
+
+        val passwordValid = if (user.passwordHash.startsWith("pbkdf2_sha1:")) {
+            verifyPassword(password, user.passwordHash)
+        } else {
+            // Migration transparente des anciens mots de passe stockés en clair.
+            user.passwordHash == password
+        }
+        if (!passwordValid) {
             return Result.failure(Exception("Mot de passe incorrect."))
+        }
+        if (!user.passwordHash.startsWith("pbkdf2_sha1:")) {
+            userDao.updateUser(user.copy(passwordHash = hashPassword(password)))
         }
 
         setLoggedInUser(user.id)
@@ -514,8 +532,7 @@ class ObinssRepository(private val context: Context) {
 
     fun logout() {
         prefs.edit().remove(KEY_USER_ID).apply()
-        // Switch to Marie Koné or empty
-        _currentUserId.value = "user_marie_kone"
+        _currentUserId.value = ""
     }
 
     suspend fun resetPassword(email: String): Result<String> {
@@ -523,16 +540,39 @@ class ObinssRepository(private val context: Context) {
         val user = userDao.getUserByEmail(trimmedEmail)
             ?: return Result.failure(Exception("Aucun compte associé à cet e-mail n'a été trouvé."))
 
-        // Simulate password reset link or temporary reset
-        notificationDao.insertNotification(
-            NotificationEntity(
-                userId = user.id,
-                title = "Demande de réinitialisation",
-                message = "Une demande de réinitialisation a été traitée pour $trimmedEmail.",
-                type = "SYSTEM"
-            )
+        return Result.failure(
+            Exception("La récupération par e-mail n'est pas encore activée : aucun service d'envoi sécurisé n'est connecté. Aucun message n'a été envoyé.")
         )
-        return Result.success("Un lien de réinitialisation a été envoyé à $trimmedEmail.")
+    }
+
+    private fun hashPassword(password: String): String {
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val iterations = 180_000
+        val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
+        val derived = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+            .generateSecret(spec).encoded
+        spec.clearPassword()
+        return "pbkdf2_sha1:" + iterations + ":" +
+            Base64.encodeToString(salt, Base64.NO_WRAP) + ":" +
+            Base64.encodeToString(derived, Base64.NO_WRAP)
+    }
+
+    private fun verifyPassword(password: String, encoded: String): Boolean {
+        return try {
+            val parts = encoded.split(":")
+            if (parts.size != 4 || parts[0] != "pbkdf2_sha1") return false
+            val iterations = parts[1].toIntOrNull() ?: return false
+            if (iterations !in 100_000..500_000) return false
+            val salt = Base64.decode(parts[2], Base64.NO_WRAP)
+            val expected = Base64.decode(parts[3], Base64.NO_WRAP)
+            val spec = PBEKeySpec(password.toCharArray(), salt, iterations, expected.size * 8)
+            val actual = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+                .generateSecret(spec).encoded
+            spec.clearPassword()
+            MessageDigest.isEqual(expected, actual)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun setLoggedInUser(userId: String) {
