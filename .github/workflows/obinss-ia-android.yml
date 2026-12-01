@@ -1,0 +1,79 @@
+name: OBIN'SS IA Android - tests et APK
+
+on:
+  push:
+    branches:
+      - build/obinss-ia-personal-assistant-2026-12
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Vérifier et construire OBIN'SS IA
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Installer Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Accepter les licences Android
+        run: yes | sdkmanager --licenses
+
+      - name: Préparer la configuration Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+            echo "Clé Gemini fournie par le secret GitHub."
+          else
+            printf 'GEMINI_API_KEY=MY_GEMINI_API_KEY\n' > .env
+            echo "::warning::GEMINI_API_KEY absent : l'APK sera compilé, mais les réponses IA en ligne resteront désactivées."
+          fi
+
+      - name: Générer la clé de signature Debug
+        run: |
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Exécuter les tests unitaires et compiler l'APK
+        run: gradle testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Vérifier le fichier APK
+        run: |
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OBINSS-IA-1.1.0-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
