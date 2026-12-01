@@ -43,6 +43,19 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
+      - name: Charger la clé Gemini depuis le secret GitHub
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo "::error::Le secret GitHub GEMINI_API_KEY est absent. Aucun APK ne sera publié sans configuration IA."
+            exit 1
+          fi
+          umask 077
+          printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
+          echo "Configuration Gemini présente (valeur masquée)."
+
       - name: Accepter les licences Android
         run: yes | sdkmanager --licenses
 
