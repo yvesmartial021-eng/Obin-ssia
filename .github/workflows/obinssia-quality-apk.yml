@@ -51,11 +51,11 @@ jobs:
         run: |
           umask 077
           if [[ -n "$GEMINI_API_KEY" ]]; then
-            printf 'GEMINI_API_KEY=%s\\n' "$GEMINI_API_KEY" > .env
+            printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
             echo "status=IA-configuree" >> "$GITHUB_OUTPUT"
             echo "Clé Gemini détectée ; valeur masquée."
           else
-            printf 'GEMINI_API_KEY=MY_GEMINI_API_KEY\\n' > .env
+            printf 'GEMINI_API_KEY=MY_GEMINI_API_KEY\n' > .env
             echo "status=IA-non-configuree" >> "$GITHUB_OUTPUT"
             echo "::warning::Secret GEMINI_API_KEY absent : l’APK sera compilé pour vérifier le design et les fonctions locales, mais les réponses Gemini resteront indisponibles."
           fi
