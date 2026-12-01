@@ -465,7 +465,8 @@ class ObinssRepository(private val context: Context) {
     }
 
     fun logout() {
-        prefs.edit().remove(KEY_USER_ID).apply()
+        // Keep an explicit empty session so a restart does not silently restore the seeded admin.
+        prefs.edit().putString(KEY_USER_ID, "").apply()
         _currentUserId.value = ""
     }
 
